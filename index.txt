@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Dulce Amor Infinito – Gamer Dios</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{
+  background: linear-gradient(135deg,#ff758c,#ff7eb3);
+  font-family: Arial, sans-serif;
+  text-align:center;
+  color:white;
+}
+h1{margin:10px;}
+#info{
+  display:flex;
+  justify-content:space-around;
+  font-size:18px;
+}
+#board{
+  display:grid;
+  grid-template-columns:repeat(8,50px);
+  gap:5px;
+  justify-content:center;
+  margin:20px auto;
+}
+.tile{
+  width:50px;
+  height:50px;
+  border-radius:12px;
+  cursor:pointer;
+  transition:transform .1s;
+}
+.tile:active{transform:scale(0.9);}
+.red{background:#ff4d6d;}
+.blue{background:#4da6ff;}
+.green{background:#4dff88;}
+.yellow{background:#ffe066;}
+.purple{background:#b983ff;}
+#phrase{
+  margin-top:15px;
+  font-size:18px;
+  font-style:italic;
+  min-height:30px;
+}
+</style>
+</head>
+
+<body>
+<h1>🍬 Dulce Amor Infinito 🍬</h1>
+
+<div id="info">
+  <div id="score">Puntos: 0</div>
+  <div id="level">Nivel: 1</div>
+</div>
+
+<div id="board"></div>
+<div id="phrase">💖 Cada movimiento me recuerda a ti…</div>
+
+<audio autoplay loop>
+  <source src="https://cdn.pixabay.com/download/audio/2022/10/06/audio_9c24f2bffb.mp3?filename=romantic-piano-ambient-121318.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const board = document.getElementById("board");
+const colors = ["red","blue","green","yellow","purple"];
+let tiles = [];
+let score = 0;
+let level = 1;
+let selected = null;
+
+const phrases = [
+ "💖 Cada nivel contigo es mejor…",
+ "😍 Eres mi combo perfecto",
+ "💘 Mi corazón hace match contigo",
+ "🔥 Esto es infinito, como lo nuestro",
+ "🥰 Pensé en ti al crear este juego",
+ "💎 Eres mi premio más valioso",
+ "❤️ Siempre te elegiría otra vez",
+ "✨ Jugar contigo es mi nivel favorito"
+];
+
+function createBoard(){
+  board.innerHTML = "";
+  tiles = [];
+  for(let i=0;i<64;i++){
+    let tile = document.createElement("div");
+    let color = colors[Math.floor(Math.random()*colors.length)];
+    tile.className = "tile " + color;
+    tile.onclick = () => selectTile(tile);
+    tiles.push(tile);
+    board.appendChild(tile);
+  }
+}
+
+function selectTile(tile){
+  if(!selected){
+    selected = tile;
+    tile.style.border = "3px solid white";
+  }else{
+    swapTiles(selected, tile);
+    selected.style.border = "none";
+    selected = null;
+    checkMatches();
+  }
+}
+
+function swapTiles(a,b){
+  let temp = a.className;
+  a.className = b.className;
+  b.className = temp;
+}
+
+function checkMatches(){
+  for(let i=0;i<64;i++){
+    if(i % 8 < 6){
+      if(tiles[i].className === tiles[i+1].className &&
+         tiles[i].className === tiles[i+2].className){
+        clearMatch([i,i+1,i+2]);
+      }
+    }
+    if(i < 48){
+      if(tiles[i].className === tiles[i+8].className &&
+         tiles[i].className === tiles[i+16].className){
+        clearMatch([i,i+8,i+16]);
+      }
+    }
+  }
+}
+
+function clearMatch(indices){
+  indices.forEach(i=>{
+    tiles[i].className = "tile " + colors[Math.floor(Math.random()*colors.length)];
+    score += 10;
+  });
+
+  if(score >= level * 250){
+    level++;
+    document.getElementById("phrase").innerText =
+      phrases[Math.floor(Math.random()*phrases.length)];
+  }
+
+  document.getElementById("score").innerText = "Puntos: " + score;
+  document.getElementById("level").innerText = "Nivel: " + level;
+}
+
+createBoard();
+setInterval(checkMatches, 1200);
+</script>
+</body>
+</html>
